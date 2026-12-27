@@ -1,0 +1,19 @@
+{
+  "name": "muebles-a-medida",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Configurador y plataforma de muebles a medida (Fase 1)",
+  "scripts": {
+    "dev": "pnpm --filter @muebles/web dev",
+    "dev:api": "pnpm --filter @muebles/api dev",
+    "build": "node scripts/build-web.mjs",
+    "start": "node scripts/start-app.mjs",
+    "preview": "pnpm --filter @muebles/web preview",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @muebles/core test",
+    "smoke": "pnpm --filter @muebles/api smoke",
+    "desktop:dev": "pnpm --filter @muebles/desktop dev",
+    "desktop:prepare": "pnpm --filter @muebles/desktop prepare-backend",
+    "desktop:build": "pnpm --filter @muebles/desktop build"
+  }
+}

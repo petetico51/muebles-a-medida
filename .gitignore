@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.vite/
+coverage/
+*.local
+.DS_Store
+.env
+apps/desktop/src-tauri/backend/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
