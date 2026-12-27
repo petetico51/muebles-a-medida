@@ -1,0 +1,64 @@
+name: Instalador de escritorio
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - 'desktop-v*'
+
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extraer proyecto desde el ZIP
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Expand-Archive -Path "muebles-a-medida-github.zip" -DestinationPath "source" -Force
+          $project = "source/muebles-a-medida"
+          if (-not (Test-Path "$project/package.json")) {
+            throw "No se encontro source/muebles-a-medida/package.json despues de descomprimir el ZIP."
+          }
+          Write-Host "Proyecto extraido en $project"
+
+      - name: Configurar pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.28.5
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Configurar Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Instalar Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Instalar dependencias
+        working-directory: source/muebles-a-medida
+        run: pnpm install --frozen-lockfile
+
+      - name: Compilar frontend web
+        working-directory: source/muebles-a-medida
+        run: pnpm --filter @muebles/web build
+
+      - name: Construir instalador Tauri con backend empaquetado
+        working-directory: source/muebles-a-medida
+        run: pnpm --filter @muebles/desktop build
+
+      - name: Publicar instaladores
+        uses: actions/upload-artifact@v4
+        with:
+          name: muebles-a-medida-windows-installer
+          path: |
+            source/muebles-a-medida/apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
+            source/muebles-a-medida/apps/desktop/src-tauri/target/release/bundle/msi/*.msi
